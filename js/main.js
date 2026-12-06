@@ -8,7 +8,7 @@
 
 const gameContainer = document.getElementById("game-container");
 
-// 2. Create the game canvas
+// 2. Prepare the game canvas
 
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d");
@@ -16,16 +16,20 @@ const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 320;
 
+canvas.style.width = "100%";
+canvas.style.maxWidth = "720px";
+canvas.style.height = "auto";
+canvas.style.imageRendering = "pixelated";
+canvas.style.touchAction = "none";
+
 gameContainer.innerHTML = "";
+gameContainer.style.display = "flex";
+gameContainer.style.flexDirection = "column";
+gameContainer.style.gap = "15px";
+
 gameContainer.appendChild(canvas);
 
-// 3. Make the canvas responsive
-
-canvas.style.width = "100%";
-canvas.style.height = "100%";
-canvas.style.imageRendering = "pixelated";
-
-// 4. Scarlet's starting position
+// 3. Scarlet's starting position
 
 const scarlet = {
     x: 240,
@@ -34,17 +38,93 @@ const scarlet = {
     size: 16
 };
 
-// 5. Keyboard controls
+// 4. Keyboard controls
 
 const keys = {};
 
 window.addEventListener("keydown", function(event) {
-    keys[event.key.toLowerCase()] = true;
+    const key = event.key.toLowerCase();
+
+    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+        event.preventDefault();
+    }
+
+    keys[key] = true;
 });
 
 window.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
 });
+
+// 5. Create mobile controls
+
+const controls = document.createElement("div");
+
+controls.style.display = "grid";
+controls.style.gridTemplateColumns = "repeat(3, 55px)";
+controls.style.gridTemplateRows = "repeat(2, 55px)";
+controls.style.gap = "6px";
+controls.style.justifyContent = "center";
+controls.style.margin = "10px auto";
+
+gameContainer.appendChild(controls);
+
+// Create a directional button
+
+function createButton(symbol, key, column, row) {
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = symbol;
+    button.setAttribute("aria-label", "Move " + key);
+
+    button.style.width = "55px";
+    button.style.height = "55px";
+    button.style.fontSize = "24px";
+    button.style.fontWeight = "bold";
+    button.style.color = "#ffffff";
+    button.style.backgroundColor = "#394b65";
+    button.style.border = "2px solid #e9c879";
+    button.style.borderRadius = "10px";
+    button.style.gridColumn = column;
+    button.style.gridRow = row;
+    button.style.touchAction = "none";
+    button.style.userSelect = "none";
+
+    // Start moving when pressed
+
+    button.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        keys[key] = true;
+        button.style.backgroundColor = "#607b64";
+    });
+
+    // Stop moving when released
+
+    function stopMoving(event) {
+        event.preventDefault();
+        keys[key] = false;
+        button.style.backgroundColor = "#394b65";
+    }
+
+    button.addEventListener("pointerup", stopMoving);
+    button.addEventListener("pointercancel", stopMoving);
+    button.addEventListener("lostpointercapture", stopMoving);
+
+    button.addEventListener("contextmenu", function(event) {
+        event.preventDefault();
+    });
+
+    controls.appendChild(button);
+}
+
+// Directional buttons
+
+createButton("↑", "arrowup", 2, 1);
+createButton("←", "arrowleft", 1, 2);
+createButton("↓", "arrowdown", 2, 2);
+createButton("→", "arrowright", 3, 2);
 
 // 6. Draw the forest
 
@@ -81,7 +161,7 @@ function drawForest() {
     }
 }
 
-// 7. Draw temporary Scarlet
+// 7. Draw Scarlet
 
 function drawScarlet() {
 
