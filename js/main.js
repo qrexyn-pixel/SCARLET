@@ -1,7 +1,7 @@
 
 /* =========================================
    SCARLET: THE LOST REALMS
-   Directional Sprite Movement
+   Four-Direction Walking Animation
 ========================================= */
 
 // 1. Prepare the game container
@@ -23,7 +23,6 @@ canvas.width = 480;
 canvas.height = 320;
 
 ctx.imageSmoothingEnabled = false;
-
 gameContainer.appendChild(canvas);
 
 // 3. Landscape reminder
@@ -36,30 +35,29 @@ rotateMessage.textContent =
 
 document.body.appendChild(rotateMessage);
 
-// 4. Scarlet's position and direction
+// 4. Scarlet's settings
 
 const scarlet = {
     x: 240,
     y: 160,
     speed: 2,
-    direction: "down"
+    direction: "down",
+    moving: false
 };
 
-// 5. Load Scarlet's four-view sprite sheet
+// 5. Load the walking sprite sheet
 
 const scarletImage = new Image();
-
-scarletImage.src = "js/scarlet-four-views.png";
+scarletImage.src = "js/scarlet-walk.png";
 
 const sprites = {
-    down: null,
-    left: null,
-    right: null,
-    up: null
+    down: [],
+    left: [],
+    right: [],
+    up: []
 };
 
-// Find the visible pixels in each sprite-sheet section.
-// This assumes the PNG has a transparent background.
+// Find the visible pixels in one frame
 
 function findSpriteBounds(imageData, width, height) {
 
@@ -76,19 +74,15 @@ function findSpriteBounds(imageData, width, height) {
             const alpha = pixels[(y * width + x) * 4 + 3];
 
             if (alpha > 20) {
-
                 minX = Math.min(minX, x);
                 minY = Math.min(minY, y);
-
                 maxX = Math.max(maxX, x);
                 maxY = Math.max(maxY, y);
             }
         }
     }
 
-    if (maxX < 0) {
-        return null;
-    }
+    if (maxX < 0) return null;
 
     return {
         x: minX,
@@ -98,12 +92,12 @@ function findSpriteBounds(imageData, width, height) {
     };
 }
 
-// Divide the image into four equal sections
+// Prepare all 16 animation frames
 
 function prepareSprites() {
 
-    const sectionWidth = scarletImage.naturalWidth / 4;
-    const sectionHeight = scarletImage.naturalHeight;
+    const cellWidth = scarletImage.naturalWidth / 4;
+    const cellHeight = scarletImage.naturalHeight / 4;
 
     const temporaryCanvas = document.createElement("canvas");
     const temporaryContext = temporaryCanvas.getContext("2d");
@@ -115,56 +109,62 @@ function prepareSprites() {
 
     const directions = ["down", "left", "right", "up"];
 
-    directions.forEach((direction, index) => {
+    directions.forEach((direction, row) => {
 
-        const sectionX = Math.round(index * sectionWidth);
-        const sectionEnd = Math.round((index + 1) * sectionWidth);
-        const actualWidth = sectionEnd - sectionX;
+        for (let column = 0; column < 4; column++) {
 
-        const imageData = temporaryContext.getImageData(
-            sectionX,
-            0,
-            actualWidth,
-            sectionHeight
-        );
+            const startX = Math.round(column * cellWidth);
+            const endX = Math.round((column + 1) * cellWidth);
 
-        const bounds = findSpriteBounds(
-            imageData,
-            actualWidth,
-            sectionHeight
-        );
+            const startY = Math.round(row * cellHeight);
+            const endY = Math.round((row + 1) * cellHeight);
 
-        if (bounds) {
+            const frameWidth = endX - startX;
+            const frameHeight = endY - startY;
 
-            sprites[direction] = {
-                x: sectionX + bounds.x,
-                y: bounds.y,
-                width: bounds.width,
-                height: bounds.height
-            };
-
-        } else {
-
-            console.error(
-                "Could not find the " + direction + " sprite."
+            const imageData = temporaryContext.getImageData(
+                startX,
+                startY,
+                frameWidth,
+                frameHeight
             );
+
+            const bounds = findSpriteBounds(
+                imageData,
+                frameWidth,
+                frameHeight
+            );
+
+            if (bounds) {
+                sprites[direction].push({
+                    x: startX + bounds.x,
+                    y: startY + bounds.y,
+                    width: bounds.width,
+                    height: bounds.height
+                });
+            } else {
+                console.error(
+                    "Missing frame: " + direction + " " + column
+                );
+            }
         }
     });
+
+    console.log("Scarlet's walking animations are ready!");
 }
 
 scarletImage.onload = function() {
 
     try {
         prepareSprites();
-        console.log("Scarlet's directional sprites loaded!");
     } catch (error) {
-        console.error("Could not prepare Scarlet's sprites:", error);
+        console.error("Sprite preparation failed:", error);
     }
 };
 
 scarletImage.onerror = function() {
     console.error(
-        "Could not load js/scarlet-four-views.png. Check the filename and folder."
+        "Could not load js/scarlet-walk.png. Check the filename and folder."
     );
 };
 
@@ -175,7 +175,6 @@ const keys = {};
 window.addEventListener("keydown", function(event) {
 
     const key = event.key.toLowerCase();
-
     keys[key] = true;
 
     if (key.startsWith("arrow")) {
@@ -194,7 +193,7 @@ window.addEventListener("blur", function() {
     }
 });
 
-// 7. Create the joystick
+// 7. Create the mobile joystick
 
 const joystick = document.createElement("div");
 
@@ -248,7 +247,6 @@ function moveJoystick(event) {
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     if (distance > maxDistance) {
-
         dx = (dx / distance) * maxDistance;
         dy = (dy / distance) * maxDistance;
     }
@@ -269,17 +267,14 @@ function resetJoystick() {
 }
 
 joystick.addEventListener("pointerdown", function(event) {
-
     event.preventDefault();
     joystick.setPointerCapture(event.pointerId);
-
     moveJoystick(event);
 });
 
 joystick.addEventListener("pointermove", function(event) {
 
     if (joystick.hasPointerCapture(event.pointerId)) {
-
         event.preventDefault();
         moveJoystick(event);
     }
@@ -297,7 +292,6 @@ function drawForest() {
     ctx.fillRect(0, 0, 480, 320);
 
     for (let x = 0; x < 480; x += 32) {
-
         for (let y = 0; y < 320; y += 32) {
 
             ctx.fillStyle = "#607b64";
@@ -323,13 +317,13 @@ function drawForest() {
     }
 }
 
-// 10. Draw Scarlet using the selected direction
+// 10. Draw Scarlet's animation
 
-function drawScarlet() {
+function drawScarlet(timestamp) {
 
-    const sprite = sprites[scarlet.direction];
+    const frames = sprites[scarlet.direction];
 
-    if (!sprite) {
+    if (!frames || frames.length === 0) {
 
         ctx.fillStyle = "#b93649";
         ctx.fillRect(scarlet.x - 8, scarlet.y - 8, 16, 16);
@@ -337,21 +331,25 @@ function drawScarlet() {
         return;
     }
 
-    // Keep the character's height consistent
+    // Change frames while moving.
+    // Use the first frame when standing still.
+
+    const frameIndex = scarlet.moving
+        ? Math.floor(timestamp / 140) % frames.length
+        : 0;
+
+    const sprite = frames[frameIndex];
 
     const displayHeight = 68;
-
     const ratio = sprite.width / sprite.height;
     const displayWidth = displayHeight * ratio;
 
     ctx.drawImage(
         scarletImage,
-
         sprite.x,
         sprite.y,
         sprite.width,
         sprite.height,
-
         Math.round(scarlet.x - displayWidth / 2),
         Math.round(scarlet.y - displayHeight / 2),
         Math.round(displayWidth),
@@ -359,21 +357,17 @@ function drawScarlet() {
     );
 }
 
-// 11. Update Scarlet's movement and direction
+// 11. Update movement and direction
 
 function update() {
 
     let moveX = joystickX;
     let moveY = joystickY;
 
-    // Keyboard movement
-
     if (keys["a"] || keys["arrowleft"]) moveX -= 1;
     if (keys["d"] || keys["arrowright"]) moveX += 1;
     if (keys["w"] || keys["arrowup"]) moveY -= 1;
     if (keys["s"] || keys["arrowdown"]) moveY += 1;
-
-    // Prevent faster diagonal movement
 
     const length = Math.sqrt(
         moveX * moveX + moveY * moveY
@@ -384,22 +378,16 @@ function update() {
         moveY /= length;
     }
 
-    // Choose the direction based on the strongest movement
+    scarlet.moving = length > 0.15;
 
-    if (Math.abs(moveX) > Math.abs(moveY)) {
+    // Choose facing direction
 
-        if (moveX < -0.15) {
-            scarlet.direction = "left";
-        } else if (moveX > 0.15) {
-            scarlet.direction = "right";
-        }
+    if (scarlet.moving) {
 
-    } else {
-
-        if (moveY < -0.15) {
-            scarlet.direction = "up";
-        } else if (moveY > 0.15) {
-            scarlet.direction = "down";
+        if (Math.abs(moveX) > Math.abs(moveY)) {
+            scarlet.direction = moveX < 0 ? "left" : "right";
+        } else {
+            scarlet.direction = moveY < 0 ? "up" : "down";
         }
     }
 
@@ -416,23 +404,15 @@ function update() {
 
 // 12. Game loop
 
-function gameLoop() {
+function gameLoop(timestamp) {
 
     update();
-
     drawForest();
-
-    drawScarlet();
-
-    // Temporary direction test
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "12px Arial";
-    ctx.fillText("Facing: " + scarlet.direction, 10, 20);
+    drawScarlet(timestamp);
 
     requestAnimationFrame(gameLoop);
 }
 
 // 13. Start the game
 
-gameLoop();
+gameLoop(0);
