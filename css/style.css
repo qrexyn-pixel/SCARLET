@@ -1,82 +1,87 @@
 
-/* =================================
-   SCARLET: THE LOST REALMS
-   Main Game Stylesheet
-================================= */
-
-/* 1. Basic page settings */
+/* SCARLET: THE LOST REALMS */
+/* Full-screen landscape layout */
 
 * {
     box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
     margin: 0;
     padding: 0;
     width: 100%;
-    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
 }
 
 body {
-    background-color: #101525;
+    background: #101525;
     color: #f4f0e6;
     font-family: Arial, sans-serif;
-    overflow-x: hidden;
+    overscroll-behavior: none;
 }
 
-/* 2. Main game title */
+/* Hide the page heading while playing */
 
-h1 {
-    color: #e9c879;
-    text-align: center;
-    font-size: 32px;
-    letter-spacing: 3px;
-    margin-top: 35px;
+h1,
+body > p {
+    display: none;
 }
 
-/* 3. Subtitle */
-
-p {
-    text-align: center;
-    color: #b8c0d0;
-}
-
-/* 4. Main game container */
+/* Make the game fill the visible screen */
 
 #game-container {
-    width: 90%;
-    max-width: 900px;
-    min-height: 350px;
-    margin: 30px auto;
-    background-color: #202940;
-    border: 2px solid #68718b;
-    border-radius: 12px;
-    padding: 20px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-width: none;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: #202940;
+
+    overflow: hidden;
+    display: block;
 }
 
-/* 5. Container text */
+/* Game screen */
 
-#game-container p {
-    color: #e9c879;
-    font-size: 16px;
+#game-container canvas {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    image-rendering: pixelated;
+    touch-action: none;
 }
 
-/* 6. Mobile adjustments */
+/* Landscape reminder for portrait screens */
 
-@media (max-width: 600px) {
+#rotate-message {
+    display: none;
+}
 
-    h1 {
-        font-size: 23px;
-        letter-spacing: 2px;
+@media (orientation: portrait) {
+    #rotate-message {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #101525;
+        color: #e9c879;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 25px;
+        font-size: 20px;
     }
-
-    #game-container {
-        width: 94%;
-        min-height: 280px;
-        margin-top: 20px;
-    }
-
 }
