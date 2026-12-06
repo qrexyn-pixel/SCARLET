@@ -424,6 +424,12 @@ function gameLoop() {
 
     drawScarlet();
 
+    // Temporary direction test
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "12px Arial";
+    ctx.fillText("Facing: " + scarlet.direction, 10, 20);
+
     requestAnimationFrame(gameLoop);
 }
 
