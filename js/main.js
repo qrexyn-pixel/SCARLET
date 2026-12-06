@@ -8,6 +8,11 @@
 
 const gameContainer = document.getElementById("game-container");
 
+if (!gameContainer) {
+    console.error("Game container was not found!");
+    throw new Error("Missing game container");
+}
+
 gameContainer.innerHTML = "";
 
 // 2. Create the canvas
@@ -17,6 +22,8 @@ const ctx = canvas.getContext("2d");
 
 canvas.width = 480;
 canvas.height = 320;
+
+ctx.imageSmoothingEnabled = false;
 
 gameContainer.appendChild(canvas);
 
@@ -43,6 +50,7 @@ const scarlet = {
 const keys = {};
 
 window.addEventListener("keydown", function(event) {
+
     const key = event.key.toLowerCase();
 
     keys[key] = true;
@@ -54,6 +62,12 @@ window.addEventListener("keydown", function(event) {
 
 window.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
+});
+
+window.addEventListener("blur", function() {
+    for (const key in keys) {
+        keys[key] = false;
+    }
 });
 
 // 6. Create the joystick base
@@ -68,7 +82,8 @@ joystick.style.height = "140px";
 joystick.style.borderRadius = "50%";
 joystick.style.background = "rgba(20, 30, 45, 0.65)";
 joystick.style.border = "3px solid rgba(233, 200, 121, 0.9)";
-joystick.style.boxShadow = "inset 0 0 0 12px rgba(255,255,255,0.06)";
+joystick.style.boxShadow =
+    "inset 0 0 0 12px rgba(255,255,255,0.06)";
 joystick.style.touchAction = "none";
 joystick.style.userSelect = "none";
 joystick.style.zIndex = "10";
@@ -111,8 +126,8 @@ function moveJoystick(event) {
     const distance = Math.sqrt(dx * dx + dy * dy);
 
     if (distance > maxDistance) {
-        dx = dx / distance * maxDistance;
-        dy = dy / distance * maxDistance;
+        dx = (dx / distance) * maxDistance;
+        dy = (dy / distance) * maxDistance;
     }
 
     joystickX = dx / maxDistance;
@@ -158,7 +173,10 @@ function drawForest() {
     ctx.fillStyle = "#526e59";
     ctx.fillRect(0, 0, 480, 320);
 
+    // Grass details
+
     for (let x = 0; x < 480; x += 32) {
+
         for (let y = 0; y < 320; y += 32) {
 
             ctx.fillStyle = "#607b64";
@@ -183,6 +201,8 @@ function drawForest() {
         ctx.fillRect(x - 8, y - 12, 28, 18);
     }
 
+} // End of drawForest()
+
 // 10. Draw Scarlet
 
 function drawScarlet() {
@@ -190,7 +210,7 @@ function drawScarlet() {
     const x = Math.round(scarlet.x);
     const y = Math.round(scarlet.y);
 
-    // Shadow beneath Scarlet
+    // Shadow
 
     ctx.fillStyle = "#293b32";
     ctx.fillRect(x - 9, y + 13, 19, 4);
@@ -285,7 +305,8 @@ function drawScarlet() {
 
     ctx.fillStyle = "#b93649";
     ctx.fillRect(x - 2, y - 12, 5, 3);
-}
+
+} // End of drawScarlet()
 
 // 11. Update movement
 
@@ -294,6 +315,8 @@ function update() {
     let moveX = joystickX;
     let moveY = joystickY;
 
+    // Keyboard movement
+
     if (keys["a"] || keys["arrowleft"]) moveX -= 1;
     if (keys["d"] || keys["arrowright"]) moveX += 1;
     if (keys["w"] || keys["arrowup"]) moveY -= 1;
@@ -301,15 +324,21 @@ function update() {
 
     // Prevent faster diagonal movement
 
-    const length = Math.sqrt(moveX * moveX + moveY * moveY);
+    const length = Math.sqrt(
+        moveX * moveX + moveY * moveY
+    );
 
     if (length > 1) {
         moveX /= length;
         moveY /= length;
     }
 
+    // Move Scarlet
+
     scarlet.x += moveX * scarlet.speed;
     scarlet.y += moveY * scarlet.speed;
+
+    // Keep Scarlet inside the game area
 
     scarlet.x = Math.max(12, Math.min(468, scarlet.x));
     scarlet.y = Math.max(16, Math.min(300, scarlet.y));
@@ -331,5 +360,3 @@ function gameLoop() {
 // 13. Start the game
 
 gameLoop();
-
-   
