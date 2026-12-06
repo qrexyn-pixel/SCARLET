@@ -57,8 +57,13 @@ body > p {
 #game-container canvas {
     display: block;
 
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    width: min(100vw, 150dvh);
+    height: min(66.6667vw, 100dvh);
+
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
 
     image-rendering: pixelated;
     touch-action: none;
