@@ -1,14 +1,28 @@
 
 /* =================================
    SCARLET: THE LOST REALMS
-   Main Game Engine
+   Landscape Game Engine
 ================================= */
 
-// 1. Find our game container
+// 1. Find the game container
 
 const gameContainer = document.getElementById("game-container");
 
-// 2. Prepare the game canvas
+// 2. Prepare the game container
+
+gameContainer.innerHTML = "";
+
+gameContainer.style.position = "relative";
+gameContainer.style.display = "block";
+gameContainer.style.width = "100%";
+gameContainer.style.maxWidth = "960px";
+gameContainer.style.minHeight = "0";
+gameContainer.style.padding = "0";
+gameContainer.style.margin = "20px auto";
+gameContainer.style.aspectRatio = "3 / 2";
+gameContainer.style.overflow = "hidden";
+
+// 3. Create the game canvas
 
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d");
@@ -16,20 +30,15 @@ const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 320;
 
+canvas.style.display = "block";
 canvas.style.width = "100%";
-canvas.style.maxWidth = "720px";
-canvas.style.height = "auto";
+canvas.style.height = "100%";
 canvas.style.imageRendering = "pixelated";
 canvas.style.touchAction = "none";
 
-gameContainer.innerHTML = "";
-gameContainer.style.display = "flex";
-gameContainer.style.flexDirection = "column";
-gameContainer.style.gap = "15px";
-
 gameContainer.appendChild(canvas);
 
-// 3. Scarlet's starting position
+// 4. Scarlet's starting position
 
 const scarlet = {
     x: 240,
@@ -38,11 +47,12 @@ const scarlet = {
     size: 16
 };
 
-// 4. Keyboard controls
+// 5. Keyboard controls
 
 const keys = {};
 
 window.addEventListener("keydown", function(event) {
+
     const key = event.key.toLowerCase();
 
     if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
@@ -56,77 +66,106 @@ window.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
 });
 
-// 5. Create mobile controls
+// 6. Create the joystick base
 
-const controls = document.createElement("div");
+const joystick = document.createElement("div");
 
-controls.style.display = "grid";
-controls.style.gridTemplateColumns = "repeat(3, 55px)";
-controls.style.gridTemplateRows = "repeat(2, 55px)";
-controls.style.gap = "6px";
-controls.style.justifyContent = "center";
-controls.style.margin = "10px auto";
+joystick.style.position = "absolute";
+joystick.style.left = "20px";
+joystick.style.bottom = "20px";
+joystick.style.width = "120px";
+joystick.style.height = "120px";
+joystick.style.borderRadius = "50%";
+joystick.style.background = "rgba(30, 40, 55, 0.75)";
+joystick.style.border = "3px solid #e9c879";
+joystick.style.touchAction = "none";
+joystick.style.userSelect = "none";
+joystick.style.zIndex = "10";
 
-gameContainer.appendChild(controls);
+gameContainer.appendChild(joystick);
 
-// Create a directional button
+// 7. Create the joystick knob
 
-function createButton(symbol, key, column, row) {
+const knob = document.createElement("div");
 
-    const button = document.createElement("button");
+knob.style.position = "absolute";
+knob.style.width = "46px";
+knob.style.height = "46px";
+knob.style.left = "37px";
+knob.style.top = "37px";
+knob.style.borderRadius = "50%";
+knob.style.background = "#e9c879";
+knob.style.border = "3px solid #ffffff";
+knob.style.pointerEvents = "none";
 
-    button.type = "button";
-    button.textContent = symbol;
-    button.setAttribute("aria-label", "Move " + key);
+joystick.appendChild(knob);
 
-    button.style.width = "55px";
-    button.style.height = "55px";
-    button.style.fontSize = "24px";
-    button.style.fontWeight = "bold";
-    button.style.color = "#ffffff";
-    button.style.backgroundColor = "#394b65";
-    button.style.border = "2px solid #e9c879";
-    button.style.borderRadius = "10px";
-    button.style.gridColumn = column;
-    button.style.gridRow = row;
-    button.style.touchAction = "none";
-    button.style.userSelect = "none";
+// 8. Joystick movement values
 
-    // Start moving when pressed
+let joystickX = 0;
+let joystickY = 0;
 
-    button.addEventListener("pointerdown", function(event) {
-        event.preventDefault();
-        keys[key] = true;
-        button.style.backgroundColor = "#607b64";
-    });
+const joystickRadius = 48;
 
-    // Stop moving when released
+function moveJoystick(event) {
 
-    function stopMoving(event) {
-        event.preventDefault();
-        keys[key] = false;
-        button.style.backgroundColor = "#394b65";
+    const rect = joystick.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    let dx = event.clientX - centerX;
+    let dy = event.clientY - centerY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance > joystickRadius) {
+        dx = (dx / distance) * joystickRadius;
+        dy = (dy / distance) * joystickRadius;
     }
 
-    button.addEventListener("pointerup", stopMoving);
-    button.addEventListener("pointercancel", stopMoving);
-    button.addEventListener("lostpointercapture", stopMoving);
+    joystickX = dx / joystickRadius;
+    joystickY = dy / joystickRadius;
 
-    button.addEventListener("contextmenu", function(event) {
-        event.preventDefault();
-    });
-
-    controls.appendChild(button);
+    knob.style.left = (60 + dx - 23) + "px";
+    knob.style.top = (60 + dy - 23) + "px";
 }
 
-// Directional buttons
+function resetJoystick() {
 
-createButton("↑", "arrowup", 2, 1);
-createButton("←", "arrowleft", 1, 2);
-createButton("↓", "arrowdown", 2, 2);
-createButton("→", "arrowright", 3, 2);
+    joystickX = 0;
+    joystickY = 0;
 
-// 6. Draw the forest
+    knob.style.left = "37px";
+    knob.style.top = "37px";
+}
+
+joystick.addEventListener("pointerdown", function(event) {
+
+    event.preventDefault();
+
+    joystick.setPointerCapture(event.pointerId);
+
+    moveJoystick(event);
+});
+
+joystick.addEventListener("pointermove", function(event) {
+
+    if (joystick.hasPointerCapture(event.pointerId)) {
+        event.preventDefault();
+        moveJoystick(event);
+    }
+});
+
+joystick.addEventListener("pointerup", function(event) {
+
+    resetJoystick();
+
+});
+
+joystick.addEventListener("pointercancel", resetJoystick);
+
+// 9. Draw the forest
 
 function drawForest() {
 
@@ -161,7 +200,7 @@ function drawForest() {
     }
 }
 
-// 7. Draw Scarlet
+// 10. Draw Scarlet
 
 function drawScarlet() {
 
@@ -196,25 +235,31 @@ function drawScarlet() {
     ctx.fillRect(x + 3, y + 11, 5, 4);
 }
 
-// 8. Move Scarlet
+// 11. Update Scarlet's movement
 
 function update() {
 
-    if (keys["w"] || keys["arrowup"]) {
-        scarlet.y -= scarlet.speed;
+    let moveX = joystickX;
+    let moveY = joystickY;
+
+    // Add keyboard movement
+
+    if (keys["a"] || keys["arrowleft"]) moveX -= 1;
+    if (keys["d"] || keys["arrowright"]) moveX += 1;
+    if (keys["w"] || keys["arrowup"]) moveY -= 1;
+    if (keys["s"] || keys["arrowdown"]) moveY += 1;
+
+    // Normalize diagonal movement
+
+    const length = Math.sqrt(moveX * moveX + moveY * moveY);
+
+    if (length > 1) {
+        moveX /= length;
+        moveY /= length;
     }
 
-    if (keys["s"] || keys["arrowdown"]) {
-        scarlet.y += scarlet.speed;
-    }
-
-    if (keys["a"] || keys["arrowleft"]) {
-        scarlet.x -= scarlet.speed;
-    }
-
-    if (keys["d"] || keys["arrowright"]) {
-        scarlet.x += scarlet.speed;
-    }
+    scarlet.x += moveX * scarlet.speed;
+    scarlet.y += moveY * scarlet.speed;
 
     // Keep Scarlet inside the screen
 
@@ -222,7 +267,7 @@ function update() {
     scarlet.y = Math.max(16, Math.min(300, scarlet.y));
 }
 
-// 9. Draw everything
+// 12. Main game loop
 
 function gameLoop() {
 
@@ -235,6 +280,6 @@ function gameLoop() {
     requestAnimationFrame(gameLoop);
 }
 
-// 10. Start the game
+// 13. Start the game
 
 gameLoop();
