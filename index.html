@@ -17,10 +17,21 @@
     <p>A new adventure awaits...</p>
 
     <div id="game-container">
-        <p>Our game will appear here!</p>
+        <p id="game-status">Loading Scarlet...</p>
     </div>
 
-    <script src="js/main.js"></script>
+    <script>
+        window.addEventListener("error", function(event) {
+            const status = document.getElementById("game-status");
+
+            if (status) {
+                status.textContent =
+                    "JavaScript error: " + event.message;
+            }
+        });
+    </script>
+
+    <script src="js/main.js?v=2"></script>
 
 </body>
 </html>
