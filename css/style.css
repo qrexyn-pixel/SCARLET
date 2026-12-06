@@ -1,6 +1,8 @@
 
-/* SCARLET: THE LOST REALMS */
-/* Full-screen landscape layout */
+/* =================================
+   SCARLET: THE LOST REALMS
+   Fullscreen Landscape Styles
+================================= */
 
 * {
     box-sizing: border-box;
@@ -17,76 +19,72 @@ body {
 
 body {
     background: #101525;
-    color: #f4f0e6;
     font-family: Arial, sans-serif;
     overscroll-behavior: none;
 }
 
-/* Hide the page heading while playing */
+/* Hide the old page heading */
 
 h1,
 body > p {
     display: none;
 }
 
-/* Make the game fill the visible screen */
+/* Fullscreen game area */
 
 #game-container {
     position: fixed;
     inset: 0;
 
     width: 100%;
-    height: 100%;
-    min-height: 0;
-    max-width: none;
+    height: 100vh;
+    height: 100dvh;
 
     margin: 0;
     padding: 0;
 
-    border: none;
-    border-radius: 0;
-
-    background: #202940;
-
     overflow: hidden;
-    display: block;
+    background: #202940;
 }
 
-/* Game screen */
+/* Make the canvas fill the game area */
 
 #game-container canvas {
-    display: block;
-
     position: absolute;
-    width: min(100vw, 150dvh);
-    height: min(66.6667vw, 100dvh);
+    inset: 0;
 
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
+    display: block;
+    width: 100%;
+    height: 100%;
 
     image-rendering: pixelated;
     touch-action: none;
 }
 
-/* Landscape reminder for portrait screens */
+/* Landscape reminder */
 
 #rotate-message {
     display: none;
 }
 
 @media (orientation: portrait) {
+
     #rotate-message {
         display: flex;
+
         position: fixed;
         inset: 0;
         z-index: 100;
+
         background: #101525;
         color: #e9c879;
+
         align-items: center;
         justify-content: center;
+
         text-align: center;
         padding: 25px;
+
         font-size: 20px;
     }
 }
