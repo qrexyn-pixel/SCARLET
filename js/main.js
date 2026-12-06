@@ -182,41 +182,109 @@ function drawForest() {
         ctx.fillStyle = "#31533e";
         ctx.fillRect(x - 8, y - 12, 28, 18);
     }
-}
 
 // 10. Draw Scarlet
 
 function drawScarlet() {
 
-    const x = scarlet.x;
-    const y = scarlet.y;
+    const x = Math.round(scarlet.x);
+    const y = Math.round(scarlet.y);
 
-    // Body
+    // Shadow beneath Scarlet
 
-    ctx.fillStyle = "#873f50";
-    ctx.fillRect(x - 8, y - 2, 16, 14);
+    ctx.fillStyle = "#293b32";
+    ctx.fillRect(x - 9, y + 13, 19, 4);
 
-    // Face
+    // Feline tail
 
-    ctx.fillStyle = "#e8bd9a";
-    ctx.fillRect(x - 6, y - 11, 12, 10);
+    ctx.fillStyle = "#9e3849";
+    ctx.fillRect(x + 6, y + 5, 5, 4);
+    ctx.fillRect(x + 10, y + 2, 4, 5);
+    ctx.fillRect(x + 13, y - 2, 4, 5);
 
-    // Red hair
+    // Tail tip
 
-    ctx.fillStyle = "#c7434f";
-    ctx.fillRect(x - 8, y - 14, 16, 7);
+    ctx.fillStyle = "#d45b67";
+    ctx.fillRect(x + 13, y - 5, 4, 4);
 
-    // Green eyes
+    // Cat ears
 
-    ctx.fillStyle = "#54a66a";
-    ctx.fillRect(x - 4, y - 7, 3, 3);
-    ctx.fillRect(x + 2, y - 7, 3, 3);
+    ctx.fillStyle = "#8e3548";
+    ctx.fillRect(x - 9, y - 17, 6, 9);
+    ctx.fillRect(x + 3, y - 17, 6, 9);
+
+    // Inner ears
+
+    ctx.fillStyle = "#e58b91";
+    ctx.fillRect(x - 7, y - 14, 3, 4);
+    ctx.fillRect(x + 5, y - 14, 3, 4);
+
+    // Legs
+
+    ctx.fillStyle = "#34303d";
+    ctx.fillRect(x - 7, y + 7, 5, 8);
+    ctx.fillRect(x + 2, y + 7, 5, 8);
 
     // Boots
 
-    ctx.fillStyle = "#302b39";
-    ctx.fillRect(x - 7, y + 11, 5, 4);
-    ctx.fillRect(x + 3, y + 11, 5, 4);
+    ctx.fillStyle = "#211e2a";
+    ctx.fillRect(x - 8, y + 12, 6, 4);
+    ctx.fillRect(x + 2, y + 12, 6, 4);
+
+    // Adventurer outfit
+
+    ctx.fillStyle = "#292b3b";
+    ctx.fillRect(x - 9, y - 5, 18, 14);
+
+    // Outfit details
+
+    ctx.fillStyle = "#873f50";
+    ctx.fillRect(x - 8, y - 4, 16, 5);
+
+    // Belt
+
+    ctx.fillStyle = "#c49b59";
+    ctx.fillRect(x - 8, y + 5, 16, 2);
+
+    // Arms
+
+    ctx.fillStyle = "#d9a887";
+    ctx.fillRect(x - 12, y - 3, 3, 9);
+    ctx.fillRect(x + 9, y - 3, 3, 9);
+
+    // Head
+
+    ctx.fillStyle = "#e8bd9a";
+    ctx.fillRect(x - 7, y - 13, 14, 11);
+
+    // Red hair
+
+    ctx.fillStyle = "#b93649";
+    ctx.fillRect(x - 9, y - 16, 18, 6);
+    ctx.fillRect(x - 9, y - 10, 4, 7);
+    ctx.fillRect(x + 5, y - 10, 4, 7);
+
+    // Hair highlight
+
+    ctx.fillStyle = "#e05b65";
+    ctx.fillRect(x - 5, y - 15, 5, 2);
+
+    // Green eyes
+
+    ctx.fillStyle = "#3d965d";
+    ctx.fillRect(x - 5, y - 8, 3, 3);
+    ctx.fillRect(x + 2, y - 8, 3, 3);
+
+    // Eye highlights
+
+    ctx.fillStyle = "#b9e6a9";
+    ctx.fillRect(x - 4, y - 8, 1, 1);
+    ctx.fillRect(x + 3, y - 8, 1, 1);
+
+    // Hair fringe
+
+    ctx.fillStyle = "#b93649";
+    ctx.fillRect(x - 2, y - 12, 5, 3);
 }
 
 // 11. Update movement
