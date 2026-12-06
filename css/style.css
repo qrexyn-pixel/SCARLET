@@ -1,0 +1,82 @@
+
+/* =================================
+   SCARLET: THE LOST REALMS
+   Main Game Stylesheet
+================================= */
+
+/* 1. Basic page settings */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    background-color: #101525;
+    color: #f4f0e6;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+/* 2. Main game title */
+
+h1 {
+    color: #e9c879;
+    text-align: center;
+    font-size: 32px;
+    letter-spacing: 3px;
+    margin-top: 35px;
+}
+
+/* 3. Subtitle */
+
+p {
+    text-align: center;
+    color: #b8c0d0;
+}
+
+/* 4. Main game container */
+
+#game-container {
+    width: 90%;
+    max-width: 900px;
+    min-height: 350px;
+    margin: 30px auto;
+    background-color: #202940;
+    border: 2px solid #68718b;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 5. Container text */
+
+#game-container p {
+    color: #e9c879;
+    font-size: 16px;
+}
+
+/* 6. Mobile adjustments */
+
+@media (max-width: 600px) {
+
+    h1 {
+        font-size: 23px;
+        letter-spacing: 2px;
+    }
+
+    #game-container {
+        width: 94%;
+        min-height: 280px;
+        margin-top: 20px;
+    }
+
+}
