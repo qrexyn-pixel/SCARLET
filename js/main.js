@@ -1,28 +1,16 @@
 
 /* =================================
    SCARLET: THE LOST REALMS
-   Landscape Game Engine
+   Fullscreen Landscape Game
 ================================= */
 
-// 1. Find the game container
+// 1. Prepare the game container
 
 const gameContainer = document.getElementById("game-container");
 
-// 2. Prepare the game container
-
 gameContainer.innerHTML = "";
 
-gameContainer.style.position = "relative";
-gameContainer.style.display = "block";
-gameContainer.style.width = "100%";
-gameContainer.style.maxWidth = "960px";
-gameContainer.style.minHeight = "0";
-gameContainer.style.padding = "0";
-gameContainer.style.margin = "20px auto";
-gameContainer.style.aspectRatio = "3 / 2";
-gameContainer.style.overflow = "hidden";
-
-// 3. Create the game canvas
+// 2. Create the canvas
 
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d");
@@ -30,13 +18,16 @@ const ctx = canvas.getContext("2d");
 canvas.width = 480;
 canvas.height = 320;
 
-canvas.style.display = "block";
-canvas.style.width = "100%";
-canvas.style.height = "100%";
-canvas.style.imageRendering = "pixelated";
-canvas.style.touchAction = "none";
-
 gameContainer.appendChild(canvas);
+
+// 3. Landscape reminder
+
+const rotateMessage = document.createElement("div");
+
+rotateMessage.id = "rotate-message";
+rotateMessage.textContent = "Please turn your phone sideways to play!";
+
+document.body.appendChild(rotateMessage);
 
 // 4. Scarlet's starting position
 
@@ -52,14 +43,13 @@ const scarlet = {
 const keys = {};
 
 window.addEventListener("keydown", function(event) {
-
     const key = event.key.toLowerCase();
 
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+    keys[key] = true;
+
+    if (key.startsWith("arrow")) {
         event.preventDefault();
     }
-
-    keys[key] = true;
 });
 
 window.addEventListener("keyup", function(event) {
@@ -71,41 +61,42 @@ window.addEventListener("keyup", function(event) {
 const joystick = document.createElement("div");
 
 joystick.style.position = "absolute";
-joystick.style.left = "20px";
-joystick.style.bottom = "20px";
-joystick.style.width = "120px";
-joystick.style.height = "120px";
+joystick.style.left = "24px";
+joystick.style.bottom = "24px";
+joystick.style.width = "140px";
+joystick.style.height = "140px";
 joystick.style.borderRadius = "50%";
-joystick.style.background = "rgba(30, 40, 55, 0.75)";
-joystick.style.border = "3px solid #e9c879";
+joystick.style.background = "rgba(20, 30, 45, 0.65)";
+joystick.style.border = "3px solid rgba(233, 200, 121, 0.9)";
+joystick.style.boxShadow = "inset 0 0 0 12px rgba(255,255,255,0.06)";
 joystick.style.touchAction = "none";
 joystick.style.userSelect = "none";
 joystick.style.zIndex = "10";
 
-gameContainer.appendChild(joystick);
-
-// 7. Create the joystick knob
+// 7. Create the movable joystick knob
 
 const knob = document.createElement("div");
 
 knob.style.position = "absolute";
-knob.style.width = "46px";
-knob.style.height = "46px";
-knob.style.left = "37px";
-knob.style.top = "37px";
+knob.style.width = "52px";
+knob.style.height = "52px";
+knob.style.left = "44px";
+knob.style.top = "44px";
 knob.style.borderRadius = "50%";
 knob.style.background = "#e9c879";
-knob.style.border = "3px solid #ffffff";
+knob.style.border = "3px solid #fff3d0";
+knob.style.boxShadow = "0 3px 8px rgba(0,0,0,0.5)";
 knob.style.pointerEvents = "none";
 
 joystick.appendChild(knob);
+gameContainer.appendChild(joystick);
 
-// 8. Joystick movement values
+// 8. Joystick movement
 
 let joystickX = 0;
 let joystickY = 0;
 
-const joystickRadius = 48;
+const maxDistance = 42;
 
 function moveJoystick(event) {
 
@@ -119,16 +110,16 @@ function moveJoystick(event) {
 
     const distance = Math.sqrt(dx * dx + dy * dy);
 
-    if (distance > joystickRadius) {
-        dx = (dx / distance) * joystickRadius;
-        dy = (dy / distance) * joystickRadius;
+    if (distance > maxDistance) {
+        dx = dx / distance * maxDistance;
+        dy = dy / distance * maxDistance;
     }
 
-    joystickX = dx / joystickRadius;
-    joystickY = dy / joystickRadius;
+    joystickX = dx / maxDistance;
+    joystickY = dy / maxDistance;
 
-    knob.style.left = (60 + dx - 23) + "px";
-    knob.style.top = (60 + dy - 23) + "px";
+    knob.style.transform =
+        "translate(" + dx + "px, " + dy + "px)";
 }
 
 function resetJoystick() {
@@ -136,8 +127,7 @@ function resetJoystick() {
     joystickX = 0;
     joystickY = 0;
 
-    knob.style.left = "37px";
-    knob.style.top = "37px";
+    knob.style.transform = "translate(0px, 0px)";
 }
 
 joystick.addEventListener("pointerdown", function(event) {
@@ -157,13 +147,9 @@ joystick.addEventListener("pointermove", function(event) {
     }
 });
 
-joystick.addEventListener("pointerup", function(event) {
-
-    resetJoystick();
-
-});
-
+joystick.addEventListener("pointerup", resetJoystick);
 joystick.addEventListener("pointercancel", resetJoystick);
+joystick.addEventListener("lostpointercapture", resetJoystick);
 
 // 9. Draw the forest
 
@@ -171,8 +157,6 @@ function drawForest() {
 
     ctx.fillStyle = "#526e59";
     ctx.fillRect(0, 0, 480, 320);
-
-    // Grass details
 
     for (let x = 0; x < 480; x += 32) {
         for (let y = 0; y < 320; y += 32) {
@@ -235,21 +219,19 @@ function drawScarlet() {
     ctx.fillRect(x + 3, y + 11, 5, 4);
 }
 
-// 11. Update Scarlet's movement
+// 11. Update movement
 
 function update() {
 
     let moveX = joystickX;
     let moveY = joystickY;
 
-    // Add keyboard movement
-
     if (keys["a"] || keys["arrowleft"]) moveX -= 1;
     if (keys["d"] || keys["arrowright"]) moveX += 1;
     if (keys["w"] || keys["arrowup"]) moveY -= 1;
     if (keys["s"] || keys["arrowdown"]) moveY += 1;
 
-    // Normalize diagonal movement
+    // Prevent faster diagonal movement
 
     const length = Math.sqrt(moveX * moveX + moveY * moveY);
 
@@ -261,13 +243,11 @@ function update() {
     scarlet.x += moveX * scarlet.speed;
     scarlet.y += moveY * scarlet.speed;
 
-    // Keep Scarlet inside the screen
-
     scarlet.x = Math.max(12, Math.min(468, scarlet.x));
     scarlet.y = Math.max(16, Math.min(300, scarlet.y));
 }
 
-// 12. Main game loop
+// 12. Game loop
 
 function gameLoop() {
 
